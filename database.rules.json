@@ -1,0 +1,71 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$roomCode": {
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && (newData.val().status === 'lobby' || root.child('rooms').child($roomCode).child('meta/hostUid').val() === auth.uid)"
+        },
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".read": "auth != null",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($roomCode).child('meta/status').val() === 'lobby'",
+            "totalScore": {
+              ".write": false
+            },
+            "hasBeenSubject": {
+              ".write": false
+            }
+          }
+        },
+        "game": {
+          ".read": "auth != null",
+          "subjectAnswers": {
+            ".read": "auth != null && (root.child('rooms').child($roomCode).child('game/currentSubjectUid').val() === auth.uid || root.child('rooms').child($roomCode).child('game/phase').val() === 'revealing' || root.child('rooms').child($roomCode).child('game/phase').val() === 'scare' || root.child('rooms').child($roomCode).child('game/phase').val() === 'round_results' || root.child('rooms').child($roomCode).child('game/phase').val() === 'final_leaderboard')",
+            ".write": "auth != null && root.child('rooms').child($roomCode).child('game/currentSubjectUid').val() === auth.uid && root.child('rooms').child($roomCode).child('game/phase').val() === 'subject_answering'"
+          },
+          "mood": {
+            ".write": false
+          },
+          "scareFiredThisRound": {
+            ".write": false
+          },
+          "phase": {
+            ".write": false
+          },
+          "roundQuestionIds": {
+            ".write": "auth != null && root.child('rooms').child($roomCode).child('game/currentSubjectUid').val() === auth.uid && root.child('rooms').child($roomCode).child('game/phase').val() === 'subject_selecting_questions'"
+          },
+          "$other": {
+            ".write": false
+          }
+        },
+        "guesses": {
+          ".read": "auth != null",
+          "$questionId": {
+            "$uid": {
+              ".read": "auth != null",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($roomCode).child('game/phase').val() === 'guessing' && root.child('rooms').child($roomCode).child('game/currentSubjectUid').val() !== auth.uid"
+            }
+          }
+        },
+        "roundResults": {
+          ".read": "auth != null",
+          ".write": false
+        },
+        "presence": {
+          ".read": "auth != null",
+          "$uid": {
+            ".read": "auth != null",
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    }
+  }
+}
